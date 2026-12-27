@@ -1,0 +1,42 @@
+{
+  "document_type": "invoice",
+  "invoice_number": "PAC-SG-409",
+  "invoice_date": "2026-03-01",
+  "due_date": "2026-03-31",
+  "supplier": {
+    "name": "Pacific Semiconductor Supply Pte Ltd",
+    "address": "1 Fusionopolis Way, Singapore 138632",
+    "tax_id": "SG-201804921K",
+    "email": "ar@pacificsemi.example"
+  },
+  "customer": {
+    "name": "Apex Embedded Devices Sdn Bhd",
+    "address": "Bayan Lepas Industrial Park, Penang",
+    "tax_id": "MY-1192034-X"
+  },
+  "currency": "SGD",
+  "line_items": [
+    {
+      "description": "ARM Cortex-M7 Microcontroller Tray",
+      "quantity": 100,
+      "unit_price": 12.0,
+      "tax_rate": 9.0,
+      "tax_amount": 108.0,
+      "total": 1200.0
+    },
+    {
+      "description": "High-Stability MEMS Oscillator Reels",
+      "quantity": 200,
+      "unit_price": 4.0,
+      "tax_rate": 9.0,
+      "tax_amount": 72.0,
+      "total": 800.0
+    }
+  ],
+  "subtotal": 2000.0,
+  "tax_amount": 180.0,
+  "discount": 0.0,
+  "total": 2180.0,
+  "payment_terms": "Net 30",
+  "payment_reference": "SG-PO-409"
+}

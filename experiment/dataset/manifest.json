@@ -1,0 +1,98 @@
+[
+  {
+    "id": "inv_01_northwind_usd",
+    "document_file": "inv_01_northwind_usd.pdf",
+    "ground_truth_file": "inv_01_northwind_usd.json",
+    "format": "pdf",
+    "currency": "USD",
+    "total": 2530.0
+  },
+  {
+    "id": "inv_02_alpine_eur",
+    "document_file": "inv_02_alpine_eur.pdf",
+    "ground_truth_file": "inv_02_alpine_eur.json",
+    "format": "pdf",
+    "currency": "EUR",
+    "total": 2737.0
+  },
+  {
+    "id": "inv_03_lumina_gbp",
+    "document_file": "inv_03_lumina_gbp.png",
+    "ground_truth_file": "inv_03_lumina_gbp.json",
+    "format": "png",
+    "currency": "GBP",
+    "total": 4800.0
+  },
+  {
+    "id": "inv_04_maple_cad",
+    "document_file": "inv_04_maple_cad.pdf",
+    "ground_truth_file": "inv_04_maple_cad.json",
+    "format": "pdf",
+    "currency": "CAD",
+    "total": 1808.0
+  },
+  {
+    "id": "inv_05_outback_aud",
+    "document_file": "inv_05_outback_aud.pdf",
+    "ground_truth_file": "inv_05_outback_aud.json",
+    "format": "pdf",
+    "currency": "AUD",
+    "total": 5500.0
+  },
+  {
+    "id": "inv_06_helvetia_chf",
+    "document_file": "inv_06_helvetia_chf.png",
+    "ground_truth_file": "inv_06_helvetia_chf.json",
+    "format": "png",
+    "currency": "CHF",
+    "total": 2162.0
+  },
+  {
+    "id": "inv_07_nordic_sek",
+    "document_file": "inv_07_nordic_sek.pdf",
+    "ground_truth_file": "inv_07_nordic_sek.json",
+    "format": "pdf",
+    "currency": "SEK",
+    "total": 11875.0
+  },
+  {
+    "id": "inv_08_pacific_sgd",
+    "document_file": "inv_08_pacific_sgd.pdf",
+    "ground_truth_file": "inv_08_pacific_sgd.json",
+    "format": "pdf",
+    "currency": "SGD",
+    "total": 2180.0
+  },
+  {
+    "id": "inv_09_zerotax_usd",
+    "document_file": "inv_09_zerotax_usd.pdf",
+    "ground_truth_file": "inv_09_zerotax_usd.json",
+    "format": "pdf",
+    "currency": "USD",
+    "total": 3500.0
+  },
+  {
+    "id": "inv_10_emerald_eur",
+    "document_file": "inv_10_emerald_eur.png",
+    "ground_truth_file": "inv_10_emerald_eur.json",
+    "format": "png",
+    "currency": "EUR",
+    "total": 2460.0
+  },
+  {
+    "id": "inv_11_missing_due_gbp",
+    "document_file": "inv_11_missing_due_gbp.pdf",
+    "ground_truth_file": "inv_11_missing_due_gbp.json",
+    "format": "pdf",
+    "currency": "GBP",
+    "total": 1800.0
+  },
+  {
+    "id": "inv_12_bundle_usd",
+    "document_file": "inv_12_bundle_usd.pdf",
+    "ground_truth_file": "inv_12_bundle_usd.json",
+    "format": "pdf",
+    "currency": "USD",
+    "total": 6750.0
+  }
+]

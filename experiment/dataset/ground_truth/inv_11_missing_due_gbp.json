@@ -1,0 +1,34 @@
+{
+  "document_type": "invoice",
+  "invoice_number": "THM-904",
+  "invoice_date": "2026-03-09",
+  "due_date": null,
+  "supplier": {
+    "name": "Thames IP Legal Chambers LLP",
+    "address": "45 Fleet Street, London EC4Y 1BJ",
+    "tax_id": "GB331094822",
+    "email": "clerks@thamesip.example"
+  },
+  "customer": {
+    "name": "Albion Biotech Ventures Ltd",
+    "address": "Cambridge Science Park, CB4 0GZ",
+    "tax_id": "GB552019300"
+  },
+  "currency": "GBP",
+  "line_items": [
+    {
+      "description": "Patent Prior Art Search & Filing",
+      "quantity": 4,
+      "unit_price": 375.0,
+      "tax_rate": 20.0,
+      "tax_amount": 300.0,
+      "total": 1500.0
+    }
+  ],
+  "subtotal": 1500.0,
+  "tax_amount": 300.0,
+  "discount": null,
+  "total": 1800.0,
+  "payment_terms": "Payable Upon Receipt",
+  "payment_reference": null
+}

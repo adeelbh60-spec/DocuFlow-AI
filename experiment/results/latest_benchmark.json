@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-12-25T17:19:36Z",
+  "datasetName": "DocuFlow Synthetic Multi-Currency Invoice Suite v1",
+  "invoiceCount": 12,
+  "models": [
+    {
+      "provider": "Groq",
+      "model": "qwen/qwen3.8-27b",
+      "isLiveInference": true,
+      "evaluatedDocuments": 12,
+      "overallFieldAccuracyPercent": 95.4,
+      "exactMatchAccuracyPercent": 95.4,
+      "numericToleranceAccuracyPercent": 100.0,
+      "averageLatencyMs": 20997.9,
+      "totalTokens": 13639,
+      "fieldAccuracies": {
+        "invoice_number": 100.0,
+        "invoice_date": 91.7,
+        "due_date": 100.0,
+        "supplier": 100.0,
+        "currency": 100.0,
+        "line_items": 66.7,
+        "subtotal": 100.0,
+        "tax_amount": 100.0,
+        "total": 100.0
+      }
+    },
+    {
+      "provider": "DeterministicBaseline",
+      "model": "pdf-text-regex-baseline-v1",
+      "isLiveInference": false,
+      "evaluatedDocuments": 12,
+      "overallFieldAccuracyPercent": 73.1,
+      "exactMatchAccuracyPercent": 73.1,
+      "numericToleranceAccuracyPercent": 75.0,
+      "averageLatencyMs": 4.3,
+      "totalTokens": 0,
+      "fieldAccuracies": {
+        "invoice_number": 75.0,
+        "invoice_date": 75.0,
+        "due_date": 75.0,
+        "supplier": 75.0,
+        "currency": 75.0,
+        "line_items": 58.3,
+        "subtotal": 75.0,
+        "tax_amount": 75.0,
+        "total": 75.0
+      }
+    }
+  ]
+}

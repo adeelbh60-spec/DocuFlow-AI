@@ -1,0 +1,52 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1387 >>
+stream
+BT
+/F1 16 Tf 1 0 0 1 45 770 Tm (Maple Freight & Cold Chain Inc.) Tj
+/F1 10 Tf 1 0 0 1 45 752 Tm (Address: 120 Bay Street, Toronto, ON M5J 2L2) Tj
+/F1 10 Tf 1 0 0 1 45 738 Tm (Supplier Tax ID: CA-892011442-RT0001   |   Email: receivables@maplefreight.example) Tj
+/F1 14 Tf 1 0 0 1 45 710 Tm (INVOICE) Tj
+/F1 11 Tf 1 0 0 1 45 692 Tm (Invoice Number: MPL-2026-778) Tj
+/F1 10 Tf 1 0 0 1 45 676 Tm (Invoice Date: 2026-02-18) Tj
+/F1 10 Tf 1 0 0 1 45 661 Tm (Due Date: 2026-03-04) Tj
+/F1 10 Tf 1 0 0 1 45 646 Tm (Currency: CAD   |   Payment Terms: Net 14) Tj
+/F1 10 Tf 1 0 0 1 45 631 Tm (Payment Reference: CA-SHIP-778) Tj
+/F1 11 Tf 1 0 0 1 45 607 Tm (Bill To: Northern BioLabs Ltd.) Tj
+/F1 10 Tf 1 0 0 1 45 592 Tm (Customer Address: 800 Rene-Levesque Blvd, Montreal, QC) Tj
+/F1 10 Tf 1 0 0 1 45 577 Tm (Customer Tax ID: CA-771029381-RT0001) Tj
+/F1 10 Tf 1 0 0 1 45 549 Tm (LINE ITEMS:) Tj
+/F1 9 Tf 1 0 0 1 45 533 Tm (1. Refrigerated Express Transit | Qty: 3 | Unit Price: CAD 450.00 | Tax Rate: 13.0% | Line Total: CAD 1350.00) Tj
+/F1 9 Tf 1 0 0 1 45 518 Tm (2. Customs Brokerage Handling | Qty: 1 | Unit Price: CAD 250.00 | Tax Rate: 13.0% | Line Total: CAD 250.00) Tj
+/F1 11 Tf 1 0 0 1 45 483 Tm (Subtotal: CAD 1600.00) Tj
+/F1 11 Tf 1 0 0 1 45 467 Tm (Tax Amount: CAD 208.00) Tj
+/F1 11 Tf 1 0 0 1 45 451 Tm (Discount: CAD 0.00) Tj
+/F1 13 Tf 1 0 0 1 45 433 Tm (Grand Total: CAD 1808.00) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1750
+%%EOF

@@ -1,0 +1,42 @@
+{
+  "document_type": "invoice",
+  "invoice_number": "EMR-2026-612",
+  "invoice_date": "2026-03-06",
+  "due_date": "2026-04-05",
+  "supplier": {
+    "name": "Emerald Colocation DAC",
+    "address": "70 Sir John Rogersons Quay, Dublin 2",
+    "tax_id": "IE9824410W",
+    "email": "billing@emeraldcolo.example"
+  },
+  "customer": {
+    "name": "Celtic Media Streaming Ltd",
+    "address": "12 Lapp's Quay, Cork, Ireland",
+    "tax_id": "IE6410922A"
+  },
+  "currency": "EUR",
+  "line_items": [
+    {
+      "description": "Full Rack Colocation + Redundant Power",
+      "quantity": 1,
+      "unit_price": 1400.0,
+      "tax_rate": 23.0,
+      "tax_amount": 322.0,
+      "total": 1400.0
+    },
+    {
+      "description": "10Gbps Direct Fiber Cross-Connect",
+      "quantity": 2,
+      "unit_price": 300.0,
+      "tax_rate": 23.0,
+      "tax_amount": 138.0,
+      "total": 600.0
+    }
+  ],
+  "subtotal": 2000.0,
+  "tax_amount": 460.0,
+  "discount": 0.0,
+  "total": 2460.0,
+  "payment_terms": "Net 30",
+  "payment_reference": "EMR-612"
+}

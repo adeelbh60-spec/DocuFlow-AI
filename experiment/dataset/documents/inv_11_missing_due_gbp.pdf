@@ -1,0 +1,48 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1061 >>
+stream
+BT
+/F1 16 Tf 1 0 0 1 45 770 Tm (Thames IP Legal Chambers LLP) Tj
+/F1 10 Tf 1 0 0 1 45 752 Tm (Address: 45 Fleet Street, London EC4Y 1BJ) Tj
+/F1 10 Tf 1 0 0 1 45 738 Tm (Supplier Tax ID: GB331094822   |   Email: clerks@thamesip.example) Tj
+/F1 14 Tf 1 0 0 1 45 710 Tm (INVOICE) Tj
+/F1 11 Tf 1 0 0 1 45 692 Tm (Invoice Number: THM-904) Tj
+/F1 10 Tf 1 0 0 1 45 676 Tm (Invoice Date: 2026-03-09) Tj
+/F1 10 Tf 1 0 0 1 45 661 Tm (Currency: GBP   |   Payment Terms: Payable Upon Receipt) Tj
+/F1 11 Tf 1 0 0 1 45 637 Tm (Bill To: Albion Biotech Ventures Ltd) Tj
+/F1 10 Tf 1 0 0 1 45 622 Tm (Customer Address: Cambridge Science Park, CB4 0GZ) Tj
+/F1 10 Tf 1 0 0 1 45 607 Tm (Customer Tax ID: GB552019300) Tj
+/F1 10 Tf 1 0 0 1 45 579 Tm (LINE ITEMS:) Tj
+/F1 9 Tf 1 0 0 1 45 563 Tm (1. Patent Prior Art Search & Filing | Qty: 4 | Unit Price: GBP 375.00 | Tax Rate: 20.0% | Line Total: GBP 1500.00) Tj
+/F1 11 Tf 1 0 0 1 45 528 Tm (Subtotal: GBP 1500.00) Tj
+/F1 11 Tf 1 0 0 1 45 512 Tm (Tax Amount: GBP 300.00) Tj
+/F1 13 Tf 1 0 0 1 45 494 Tm (Grand Total: GBP 1800.00) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1424
+%%EOF

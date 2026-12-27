@@ -1,0 +1,58 @@
+{
+  "document_type": "invoice",
+  "invoice_number": "VTX-2026-1205",
+  "invoice_date": "2026-03-12",
+  "due_date": "2026-04-11",
+  "supplier": {
+    "name": "Vertex Enterprise Hardware Corp",
+    "address": "900 Innovation Pkwy, San Jose, CA 95134",
+    "tax_id": "US-94-6610294",
+    "email": "orders@vertexhw.example"
+  },
+  "customer": {
+    "name": "Cascade Health Networks",
+    "address": "500 SW Market St, Portland, OR 97201",
+    "tax_id": "US-93-4401928"
+  },
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "1U Rackmount Edge Server",
+      "quantity": 2,
+      "unit_price": 2200.0,
+      "tax_rate": 8.0,
+      "tax_amount": 352.0,
+      "total": 4400.0
+    },
+    {
+      "description": "NVMe Enterprise SSD 3.84TB",
+      "quantity": 4,
+      "unit_price": 350.0,
+      "tax_rate": 8.0,
+      "tax_amount": 112.0,
+      "total": 1400.0
+    },
+    {
+      "description": "25GbE SFP28 Optical Transceiver",
+      "quantity": 4,
+      "unit_price": 75.0,
+      "tax_rate": 8.0,
+      "tax_amount": 24.0,
+      "total": 300.0
+    },
+    {
+      "description": "3-Year Next-Business-Day Onsite Support",
+      "quantity": 1,
+      "unit_price": 400.0,
+      "tax_rate": 8.0,
+      "tax_amount": 32.0,
+      "total": 400.0
+    }
+  ],
+  "subtotal": 6500.0,
+  "tax_amount": 500.0,
+  "discount": 250.0,
+  "total": 6750.0,
+  "payment_terms": "Net 30",
+  "payment_reference": "VTX-PO-8832"
+}

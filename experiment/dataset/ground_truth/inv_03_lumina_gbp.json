@@ -1,0 +1,42 @@
+{
+  "document_type": "invoice",
+  "invoice_number": "LUM-3019",
+  "invoice_date": "2026-02-14",
+  "due_date": "2026-03-16",
+  "supplier": {
+    "name": "Lumina Design Studio Ltd",
+    "address": "19 Shoreditch High St, London E1 6PG",
+    "tax_id": "GB449182003",
+    "email": "accounts@luminadesign.example"
+  },
+  "customer": {
+    "name": "Horizon FinTech PLC",
+    "address": "22 Bishopsgate, London EC2N 4BQ",
+    "tax_id": "GB901223811"
+  },
+  "currency": "GBP",
+  "line_items": [
+    {
+      "description": "Design System Architecture",
+      "quantity": 1,
+      "unit_price": 3200.0,
+      "tax_rate": 20.0,
+      "tax_amount": 640.0,
+      "total": 3200.0
+    },
+    {
+      "description": "WCAG 2.2 Accessibility Audit",
+      "quantity": 1,
+      "unit_price": 800.0,
+      "tax_rate": 20.0,
+      "tax_amount": 160.0,
+      "total": 800.0
+    }
+  ],
+  "subtotal": 4000.0,
+  "tax_amount": 800.0,
+  "discount": 0.0,
+  "total": 4800.0,
+  "payment_terms": "Net 30",
+  "payment_reference": "LUM-REF-3019"
+}

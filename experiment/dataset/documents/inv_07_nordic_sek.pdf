@@ -1,0 +1,51 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1242 >>
+stream
+BT
+/F1 16 Tf 1 0 0 1 45 770 Tm (Nordic Telemetry AB) Tj
+/F1 10 Tf 1 0 0 1 45 752 Tm (Address: Kungsgatan 44, 111 35 Stockholm, Sweden) Tj
+/F1 10 Tf 1 0 0 1 45 738 Tm (Supplier Tax ID: SE556701992101   |   Email: faktura@nordictelemetry.example) Tj
+/F1 14 Tf 1 0 0 1 45 710 Tm (INVOICE) Tj
+/F1 11 Tf 1 0 0 1 45 692 Tm (Invoice Number: NRD-8810) Tj
+/F1 10 Tf 1 0 0 1 45 676 Tm (Invoice Date: 2026-02-25) Tj
+/F1 10 Tf 1 0 0 1 45 661 Tm (Due Date: 2026-03-27) Tj
+/F1 10 Tf 1 0 0 1 45 646 Tm (Currency: SEK   |   Payment Terms: Net 30) Tj
+/F1 10 Tf 1 0 0 1 45 631 Tm (Payment Reference: OCR-8810002) Tj
+/F1 11 Tf 1 0 0 1 45 607 Tm (Bill To: Scandia Wind Power AS) Tj
+/F1 10 Tf 1 0 0 1 45 592 Tm (Customer Address: Aker Brygge 12, 0250 Oslo, Norway) Tj
+/F1 10 Tf 1 0 0 1 45 577 Tm (Customer Tax ID: NO982110445MVA) Tj
+/F1 10 Tf 1 0 0 1 45 549 Tm (LINE ITEMS:) Tj
+/F1 9 Tf 1 0 0 1 45 533 Tm (1. IoT Turbine Vibration Sensor Subscription | Qty: 20 | Unit Price: SEK 500.00 | Tax Rate: 25.0% | Line Total: SEK 10000.00) Tj
+/F1 11 Tf 1 0 0 1 45 498 Tm (Subtotal: SEK 10000.00) Tj
+/F1 11 Tf 1 0 0 1 45 482 Tm (Tax Amount: SEK 2375.00) Tj
+/F1 11 Tf 1 0 0 1 45 466 Tm (Discount: SEK 500.00) Tj
+/F1 13 Tf 1 0 0 1 45 448 Tm (Grand Total: SEK 11875.00) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1605
+%%EOF

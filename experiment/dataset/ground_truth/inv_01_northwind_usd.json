@@ -1,0 +1,42 @@
+{
+  "document_type": "invoice",
+  "invoice_number": "NW-2026-1001",
+  "invoice_date": "2026-02-01",
+  "due_date": "2026-03-03",
+  "supplier": {
+    "name": "Northwind Cloud Systems Inc.",
+    "address": "400 Pine Street, Seattle, WA 98101",
+    "tax_id": "US-91-8841205",
+    "email": "billing@northwind.example"
+  },
+  "customer": {
+    "name": "Contoso Retail Corp",
+    "address": "742 Evergreen Terrace, Austin, TX 78701",
+    "tax_id": "US-74-3391022"
+  },
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Kubernetes Production Cluster",
+      "quantity": 1,
+      "unit_price": 1500.0,
+      "tax_rate": 10.0,
+      "tax_amount": 150.0,
+      "total": 1500.0
+    },
+    {
+      "description": "Managed PostgreSQL Storage (2TB)",
+      "quantity": 2,
+      "unit_price": 400.0,
+      "tax_rate": 10.0,
+      "tax_amount": 80.0,
+      "total": 800.0
+    }
+  ],
+  "subtotal": 2300.0,
+  "tax_amount": 230.0,
+  "discount": 0.0,
+  "total": 2530.0,
+  "payment_terms": "Net 30",
+  "payment_reference": "PO-99201"
+}

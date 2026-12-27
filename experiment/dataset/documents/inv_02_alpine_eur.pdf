@@ -1,0 +1,53 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1518 >>
+stream
+BT
+/F1 16 Tf 1 0 0 1 45 770 Tm (Alpine Precision Tooling GmbH) Tj
+/F1 10 Tf 1 0 0 1 45 752 Tm (Address: Industriestrasse 18, 80507 Munich, Germany) Tj
+/F1 10 Tf 1 0 0 1 45 738 Tm (Supplier Tax ID: DE814920331   |   Email: ar@alpinetooling.example) Tj
+/F1 14 Tf 1 0 0 1 45 710 Tm (INVOICE) Tj
+/F1 11 Tf 1 0 0 1 45 692 Tm (Invoice Number: ALP-2026-0442) Tj
+/F1 10 Tf 1 0 0 1 45 676 Tm (Invoice Date: 2026-02-10) Tj
+/F1 10 Tf 1 0 0 1 45 661 Tm (Due Date: 2026-03-12) Tj
+/F1 10 Tf 1 0 0 1 45 646 Tm (Currency: EUR   |   Payment Terms: Net 30) Tj
+/F1 10 Tf 1 0 0 1 45 631 Tm (Payment Reference: REF-ALP-442) Tj
+/F1 11 Tf 1 0 0 1 45 607 Tm (Bill To: Bavaria Robotics AG) Tj
+/F1 10 Tf 1 0 0 1 45 592 Tm (Customer Address: Technikpark 9, 70173 Stuttgart, Germany) Tj
+/F1 10 Tf 1 0 0 1 45 577 Tm (Customer Tax ID: DE291044812) Tj
+/F1 10 Tf 1 0 0 1 45 549 Tm (LINE ITEMS:) Tj
+/F1 9 Tf 1 0 0 1 45 533 Tm (1. 5-Axis CNC Spindle Calibration | Qty: 2 | Unit Price: EUR 650.00 | Tax Rate: 19.0% | Line Total: EUR 1300.00) Tj
+/F1 9 Tf 1 0 0 1 45 518 Tm (2. Titanium Micro-Drill Bit Set | Qty: 5 | Unit Price: EUR 120.00 | Tax Rate: 19.0% | Line Total: EUR 600.00) Tj
+/F1 9 Tf 1 0 0 1 45 503 Tm (3. Laser Alignment Sensor Module | Qty: 1 | Unit Price: EUR 500.00 | Tax Rate: 19.0% | Line Total: EUR 500.00) Tj
+/F1 11 Tf 1 0 0 1 45 468 Tm (Subtotal: EUR 2400.00) Tj
+/F1 11 Tf 1 0 0 1 45 452 Tm (Tax Amount: EUR 437.00) Tj
+/F1 11 Tf 1 0 0 1 45 436 Tm (Discount: EUR 100.00) Tj
+/F1 13 Tf 1 0 0 1 45 418 Tm (Grand Total: EUR 2737.00) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1881
+%%EOF

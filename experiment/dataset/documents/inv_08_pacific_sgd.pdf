@@ -1,0 +1,52 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1388 >>
+stream
+BT
+/F1 16 Tf 1 0 0 1 45 770 Tm (Pacific Semiconductor Supply Pte Ltd) Tj
+/F1 10 Tf 1 0 0 1 45 752 Tm (Address: 1 Fusionopolis Way, Singapore 138632) Tj
+/F1 10 Tf 1 0 0 1 45 738 Tm (Supplier Tax ID: SG-201804921K   |   Email: ar@pacificsemi.example) Tj
+/F1 14 Tf 1 0 0 1 45 710 Tm (INVOICE) Tj
+/F1 11 Tf 1 0 0 1 45 692 Tm (Invoice Number: PAC-SG-409) Tj
+/F1 10 Tf 1 0 0 1 45 676 Tm (Invoice Date: 2026-03-01) Tj
+/F1 10 Tf 1 0 0 1 45 661 Tm (Due Date: 2026-03-31) Tj
+/F1 10 Tf 1 0 0 1 45 646 Tm (Currency: SGD   |   Payment Terms: Net 30) Tj
+/F1 10 Tf 1 0 0 1 45 631 Tm (Payment Reference: SG-PO-409) Tj
+/F1 11 Tf 1 0 0 1 45 607 Tm (Bill To: Apex Embedded Devices Sdn Bhd) Tj
+/F1 10 Tf 1 0 0 1 45 592 Tm (Customer Address: Bayan Lepas Industrial Park, Penang) Tj
+/F1 10 Tf 1 0 0 1 45 577 Tm (Customer Tax ID: MY-1192034-X) Tj
+/F1 10 Tf 1 0 0 1 45 549 Tm (LINE ITEMS:) Tj
+/F1 9 Tf 1 0 0 1 45 533 Tm (1. ARM Cortex-M7 Microcontroller Tray | Qty: 100 | Unit Price: SGD 12.00 | Tax Rate: 9.0% | Line Total: SGD 1200.00) Tj
+/F1 9 Tf 1 0 0 1 45 518 Tm (2. High-Stability MEMS Oscillator Reels | Qty: 200 | Unit Price: SGD 4.00 | Tax Rate: 9.0% | Line Total: SGD 800.00) Tj
+/F1 11 Tf 1 0 0 1 45 483 Tm (Subtotal: SGD 2000.00) Tj
+/F1 11 Tf 1 0 0 1 45 467 Tm (Tax Amount: SGD 180.00) Tj
+/F1 11 Tf 1 0 0 1 45 451 Tm (Discount: SGD 0.00) Tj
+/F1 13 Tf 1 0 0 1 45 433 Tm (Grand Total: SGD 2180.00) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1751
+%%EOF
