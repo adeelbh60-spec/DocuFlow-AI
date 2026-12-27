@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "appName": {
+      "value": "docuflow-ai"
+    },
+    "containerImage": {
+      "value": "ghcr.io/YOUR_GITHUB_USERNAME/docuflow-api:latest"
+    },
+    "allowedCorsOrigin": {
+      "value": "https://docuflow-ai.pages.dev"
+    },
+    "groqModel": {
+      "value": "qwen/qwen3.8-27b"
+    },
+    "dailyLiveQuota": {
+      "value": 25
+    }
+  }
+}

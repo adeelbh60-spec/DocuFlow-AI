@@ -2,8 +2,12 @@
 **/bin
 **/obj
 **/node_modules
+**/dist
 **/.venv
 **/.env
 **/.env.*
-experiments/
+!.env.example
+experiment/dataset/
 uploads/
+test-results/
+playwright-report/

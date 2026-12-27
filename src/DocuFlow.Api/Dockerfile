@@ -23,10 +23,15 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 
 WORKDIR /app
 
+# Create persistent uploads & benchmark directories owned by non-root app user
+RUN mkdir -p /app/uploads /app/benchmark && chown -R app:app /app
+
 COPY --from=build /app/publish .
+COPY experiment/results/ /app/benchmark/
 
 USER app
 
+ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 
 ENTRYPOINT ["dotnet", "DocuFlow.Api.dll"]
