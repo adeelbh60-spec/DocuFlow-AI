@@ -24,3 +24,9 @@ public sealed class ConflictAppException(string message)
 
 public sealed class ForbiddenOperationException(string message)
     : AppException(message, 403, "forbidden");
+
+public sealed class ProviderRateLimitException(string message, TimeSpan retryAfter)
+    : HttpRequestException(message, null, System.Net.HttpStatusCode.TooManyRequests)
+{
+    public TimeSpan RetryAfter { get; } = retryAfter;
+}

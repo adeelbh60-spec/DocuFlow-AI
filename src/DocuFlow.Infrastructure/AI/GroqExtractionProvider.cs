@@ -1,10 +1,13 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using DocuFlow.Application.Abstractions;
+using DocuFlow.Application.Common;
 using DocuFlow.Application.Contracts;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -16,6 +19,9 @@ public sealed class GroqExtractionProvider(
     IOptions<GroqOptions> groqOptions,
     ILogger<GroqExtractionProvider> logger) : IDocumentExtractionProvider
 {
+    private static readonly SemaphoreSlim OutboundPaceLock = new(1, 1);
+    private static DateTimeOffset _nextAllowedRequestUtc = DateTimeOffset.MinValue;
+
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -43,6 +49,8 @@ public sealed class GroqExtractionProvider(
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++)
         {
+            await EnforceOutboundRequestPacingAsync(options.MinRequestIntervalMilliseconds, cancellationToken);
+
             var payload = BuildChatCompletionPayload(options.Model, request.Content, attempt > 1);
             using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
             {
@@ -55,12 +63,14 @@ public sealed class GroqExtractionProvider(
 
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
             {
-                var retryAfterSec = response.Headers.RetryAfter?.Delta?.TotalSeconds ?? 5;
+                var retryAfter = ResolveRetryAfterDuration(response.Headers, responseText);
                 logger.LogWarning(
                     "Groq API rate limit (429) hit for DocumentId={DocumentId}. RetryAfterSeconds={RetryAfter}",
                     request.Document.Id,
-                    retryAfterSec);
-                throw new HttpRequestException($"Groq rate limit reached (HTTP 429). Retry after {retryAfterSec:0}s.", null, HttpStatusCode.TooManyRequests);
+                    retryAfter.TotalSeconds);
+                throw new ProviderRateLimitException(
+                    $"Groq rate limit reached (HTTP 429). Retry after {Math.Ceiling(retryAfter.TotalSeconds):0}s.",
+                    retryAfter);
             }
 
             if ((int)response.StatusCode >= 500)
@@ -220,6 +230,93 @@ public sealed class GroqExtractionProvider(
                 new { role = "user", content = userContentParts }
             }
         };
+    }
+
+    private static async Task EnforceOutboundRequestPacingAsync(int minIntervalMs, CancellationToken cancellationToken)
+    {
+        if (minIntervalMs <= 0)
+        {
+            return;
+        }
+
+        await OutboundPaceLock.WaitAsync(cancellationToken);
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            if (_nextAllowedRequestUtc > now)
+            {
+                var wait = _nextAllowedRequestUtc - now;
+                await Task.Delay(wait, cancellationToken);
+            }
+
+            _nextAllowedRequestUtc = DateTimeOffset.UtcNow.AddMilliseconds(minIntervalMs);
+        }
+        finally
+        {
+            OutboundPaceLock.Release();
+        }
+    }
+
+    public static TimeSpan ResolveRetryAfterDuration(HttpResponseHeaders headers, string? responseBody)
+    {
+        if (headers.RetryAfter?.Delta is { TotalSeconds: > 0 } delta)
+        {
+            return TimeSpan.FromSeconds(Math.Clamp(delta.TotalSeconds, 2, 120));
+        }
+
+        // Groq returns x-ratelimit-reset-tokens / x-ratelimit-reset-requests such as "14.2s" or "1m5.2s"
+        foreach (var headerName in new[] { "x-ratelimit-reset-tokens", "x-ratelimit-reset-requests" })
+        {
+            if (headers.TryGetValues(headerName, out var values))
+            {
+                var parsed = TryParseGroqDurationToken(values.FirstOrDefault());
+                if (parsed.HasValue && parsed.Value.TotalSeconds > 0)
+                {
+                    return TimeSpan.FromSeconds(Math.Clamp(parsed.Value.TotalSeconds, 2, 120));
+                }
+            }
+        }
+
+        // Fallback: check message text "Please try again in 14.2s"
+        if (!string.IsNullOrWhiteSpace(responseBody))
+        {
+            var match = Regex.Match(responseBody, @"try again in\s+([0-9]+(?:\.[0-9]+)?)s", RegexOptions.IgnoreCase);
+            if (match.Success && double.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var secs))
+            {
+                return TimeSpan.FromSeconds(Math.Clamp(Math.Ceiling(secs) + 1, 2, 120));
+            }
+        }
+
+        return TimeSpan.FromSeconds(15);
+    }
+
+    public static TimeSpan? TryParseGroqDurationToken(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return null;
+        }
+
+        double totalSeconds = 0;
+        var minMatch = Regex.Match(raw, @"([0-9]+)m(?![sS])");
+        if (minMatch.Success && double.TryParse(minMatch.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var mins))
+        {
+            totalSeconds += mins * 60;
+        }
+
+        var secMatch = Regex.Match(raw, @"([0-9]+(?:\.[0-9]+)?)s");
+        if (secMatch.Success && double.TryParse(secMatch.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var secs))
+        {
+            totalSeconds += secs;
+        }
+
+        var msMatch = Regex.Match(raw, @"([0-9]+(?:\.[0-9]+)?)ms");
+        if (msMatch.Success && double.TryParse(msMatch.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var ms))
+        {
+            totalSeconds += ms / 1000.0;
+        }
+
+        return totalSeconds > 0 ? TimeSpan.FromSeconds(Math.Ceiling(totalSeconds) + 1) : null;
     }
 
     private static string? TryExtractApiErrorMessage(string body)

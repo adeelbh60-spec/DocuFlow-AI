@@ -294,20 +294,36 @@ public sealed class AdaptiveDocumentExtractionProvider(
             throw new InvalidOperationException("Live AI extraction is not configured (missing Groq API key).");
         }
 
-        if (!demoQuotaService.TryConsumeLiveQuota())
+        if (!await demoQuotaService.TryConsumeLiveQuotaAsync(cancellationToken))
         {
             if (demo.FallbackToRecordedOnQuotaOrUnconfigured)
             {
                 logger.LogWarning(
-                    "Daily live demo inference quota ({Limit}) exhausted; falling back to recorded demo provider for DocumentId={DocumentId}",
+                    "Daily live demo inference quota ({Limit} req / {TokenLimit} tok) exhausted; falling back to recorded demo provider for DocumentId={DocumentId}",
                     demoQuotaService.GetDailyLimit(),
+                    demo.DailyLiveTokenQuota,
                     request.Document.Id);
-                return recordedDemoProvider.ExtractRecorded(request, $"daily live inference quota of {demoQuotaService.GetDailyLimit()} reached");
+                return recordedDemoProvider.ExtractRecorded(request, $"daily live inference quota ({demoQuotaService.GetDailyLimit()} req / {demo.DailyLiveTokenQuota:N0} tokens) reached");
             }
 
             throw new InvalidOperationException($"Daily live inference quota ({demoQuotaService.GetDailyLimit()}) has been exhausted.");
         }
 
-        return await groqProvider.ExtractAsync(request, cancellationToken);
+        try
+        {
+            var result = await groqProvider.ExtractAsync(request, cancellationToken);
+            if (result.TotalTokens is > 0)
+            {
+                await demoQuotaService.RecordLiveTokensAsync(result.TotalTokens.Value, cancellationToken);
+            }
+
+            return result;
+        }
+        catch (HttpRequestException)
+        {
+            // Refund uncompleted rate-limited/transient slot so background retry can use it
+            await demoQuotaService.RefundLiveQuotaSlotAsync(cancellationToken);
+            throw;
+        }
     }
 }

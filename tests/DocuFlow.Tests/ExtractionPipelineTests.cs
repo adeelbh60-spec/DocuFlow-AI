@@ -136,6 +136,17 @@ public class ExtractionPipelineTests
         Assert.Equal(270, result.TotalTokens);
     }
 
+    [Theory]
+    [InlineData("14.2s", 16)]
+    [InlineData("1m5.1s", 67)]
+    [InlineData("850ms", 2)]
+    public void TryParseGroqDurationToken_ParsesGroqResetHeadersCorrectly(string rawHeader, int expectedSeconds)
+    {
+        var parsed = GroqExtractionProvider.TryParseGroqDurationToken(rawHeader);
+        Assert.NotNull(parsed);
+        Assert.Equal(expectedSeconds, (int)parsed!.Value.TotalSeconds);
+    }
+
     private sealed class StubHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> responder)
         : HttpMessageHandler
     {

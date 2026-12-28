@@ -9,6 +9,7 @@ public sealed class GroqOptions
     public string BaseUrl { get; set; } = "https://api.groq.com/openai/v1/";
     public int TimeoutSeconds { get; set; } = 45;
     public int MaxInvalidJsonRetries { get; set; } = 1;
+    public int MinRequestIntervalMilliseconds { get; set; } = 0; // Set to e.g. 6500ms in production to stay below 10 RPM
 
     public string? ResolveApiKey()
     {

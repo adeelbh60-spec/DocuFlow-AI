@@ -17,13 +17,14 @@ public sealed class GetDashboardSummaryUseCase(
 {
     public async Task<DashboardSummaryDto> ExecuteAsync(CancellationToken cancellationToken = default)
     {
+        var usedToday = await demoQuotaService.GetUsedTodayAsync(cancellationToken);
         var banner = new SystemStatusBannerDto(
             DemoModeEnabled: demoOptions.Value.Enabled,
             LiveAiConfigured: extractionProvider.IsLiveConfigured,
             ConfiguredProvider: extractionProvider.ProviderName,
             ConfiguredModel: extractionProvider.ConfiguredModel,
             DailyLiveQuota: demoQuotaService.GetDailyLimit(),
-            DailyLiveUsed: demoQuotaService.GetUsedToday(),
+            DailyLiveUsed: usedToday,
             MaxUploadSizeMb: (int)(processingOptions.Value.MaxUploadSizeBytes / (1024 * 1024)),
             MaxPdfPages: processingOptions.Value.MaxPdfPages);
 

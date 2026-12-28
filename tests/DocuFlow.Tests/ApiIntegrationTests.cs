@@ -110,6 +110,8 @@ public sealed class DocuFlowApiFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseSetting("DocumentProcessing:StorageRootPath", _tempStorageDir);
         builder.UseSetting("BackgroundWorker:PollIntervalMilliseconds", "80");
         builder.UseSetting("BackgroundWorker:MaxRetryAttempts", "1");
+        builder.UseSetting("BackgroundWorker:BaseRetryDelaySeconds", "1");
+        builder.UseSetting("Groq:MinRequestIntervalMilliseconds", "0");
         builder.UseSetting("DemoMode:Enabled", "true");
         builder.UseSetting("DemoMode:SeedSampleDocuments", "true");
         builder.UseSetting("DemoMode:ProtectSeededDocumentsFromDeletion", "true");

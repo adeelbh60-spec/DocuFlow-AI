@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using DocuFlow.Application.Abstractions;
+using DocuFlow.Application.Common;
 using DocuFlow.Domain.Entities;
 using DocuFlow.Domain.Services;
 using Microsoft.Extensions.Logging;
@@ -9,7 +10,8 @@ namespace DocuFlow.Application.UseCases;
 public sealed record ProcessDocumentOutcome(
     bool Succeeded,
     bool IsTransientFailure,
-    string? ErrorMessage);
+    string? ErrorMessage,
+    TimeSpan? SuggestedRetryDelay = null);
 
 public sealed class ProcessDocumentUseCase(
     IDocumentRepository documentRepository,
@@ -162,6 +164,7 @@ public sealed class ProcessDocumentUseCase(
             var failedAt = clock.UtcNow;
             var safeErrorMessage = SanitizeErrorMessage(ex);
             var isTransient = ex is HttpRequestException or TaskCanceledException or TimeoutException;
+            TimeSpan? suggestedDelay = (ex as ProviderRateLimitException)?.RetryAfter;
 
             await extractionRepository.AddProcessingAttemptAsync(new ProcessingAttempt
             {
@@ -188,7 +191,7 @@ public sealed class ProcessDocumentUseCase(
                 sw.ElapsedMilliseconds,
                 safeErrorMessage);
 
-            return new ProcessDocumentOutcome(false, IsTransientFailure: isTransient, safeErrorMessage);
+            return new ProcessDocumentOutcome(false, IsTransientFailure: isTransient, safeErrorMessage, suggestedDelay);
         }
     }
 

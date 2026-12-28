@@ -108,7 +108,16 @@ public sealed class ExtractionWorkerService(
             return;
         }
 
-        var backoffSeconds = Math.Min(60, Math.Pow(2, attemptNumber) * 2);
+        var baseDelay = Math.Max(1, workerOptions.Value.BaseRetryDelaySeconds);
+        var expSeconds = Math.Min(120, baseDelay * Math.Pow(2, Math.Max(0, attemptNumber - 1)));
+        var jitterSeconds = Random.Shared.NextDouble() * Math.Min(3.0, baseDelay * 0.25);
+        var backoffSeconds = expSeconds + jitterSeconds;
+
+        if (outcome.SuggestedRetryDelay is { TotalSeconds: > 0 } providerDelay)
+        {
+            backoffSeconds = Math.Max(backoffSeconds, providerDelay.TotalSeconds + jitterSeconds);
+        }
+
         var willRetry = await queue.FailOrRetryJobAsync(
             jobId,
             outcome.ErrorMessage ?? "Extraction failed.",

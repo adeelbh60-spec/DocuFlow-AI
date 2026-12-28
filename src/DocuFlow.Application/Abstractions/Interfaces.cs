@@ -82,8 +82,10 @@ public interface IDocumentExtractionProvider
 
 public interface IDemoQuotaService
 {
-    bool TryConsumeLiveQuota();
-    int GetUsedToday();
+    Task<bool> TryConsumeLiveQuotaAsync(CancellationToken cancellationToken = default);
+    Task RefundLiveQuotaSlotAsync(CancellationToken cancellationToken = default);
+    Task RecordLiveTokensAsync(int tokensUsed, CancellationToken cancellationToken = default);
+    Task<int> GetUsedTodayAsync(CancellationToken cancellationToken = default);
     int GetDailyLimit();
 }
 
