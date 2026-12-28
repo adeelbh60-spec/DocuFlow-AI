@@ -36,9 +36,15 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 // OpenAPI Documentation
 builder.Services.AddOpenApi();
 
-// Restricted CORS Configuration
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+// Restricted CORS Configuration (normalize trailing slashes so Portal URLs match browser Origin headers)
+var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"];
+
+var allowedOrigins = configuredOrigins
+    .Where(o => !string.IsNullOrWhiteSpace(o))
+    .Select(o => o.Trim().TrimEnd('/'))
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
 
 builder.Services.AddCors(options =>
 {
@@ -112,6 +118,8 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
+// CORS must run before UseExceptionHandler so error responses (4xx/5xx) retain Access-Control-Allow-Origin headers
+app.UseCors("RestrictedFrontend");
 app.UseExceptionHandler();
 
 // Security headers
@@ -137,7 +145,6 @@ app.Use(async (context, next) =>
     await next();
 });
 
-app.UseCors("RestrictedFrontend");
 app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment() || builder.Configuration.GetValue("OpenApi:Enabled", false))

@@ -369,6 +369,41 @@ public class ApiIntegrationTests(DocuFlowApiFactory factory) : IClassFixture<Doc
         Assert.Equal(HttpStatusCode.NotFound, (await clientBravo.DeleteAsync($"/api/documents/{uploaded.Id}")).StatusCode);
     }
 
+    [Fact]
+    public async Task CorsPreflightAndErrorResponses_AllowDeleteAndPatchAndRetainCorsHeaders()
+    {
+        var client = factory.CreateClient();
+        var allowedOrigin = "http://localhost:3000";
+
+        // 1. OPTIONS preflight for DELETE
+        using var deletePreflight = new HttpRequestMessage(HttpMethod.Options, $"/api/documents/{Guid.NewGuid()}");
+        deletePreflight.Headers.Add("Origin", allowedOrigin);
+        deletePreflight.Headers.Add("Access-Control-Request-Method", "DELETE");
+        deletePreflight.Headers.Add("Access-Control-Request-Headers", "x-demo-session-id");
+
+        var delPreflightRes = await client.SendAsync(deletePreflight);
+        Assert.Equal(HttpStatusCode.NoContent, delPreflightRes.StatusCode);
+        Assert.Contains(allowedOrigin, delPreflightRes.Headers.GetValues("Access-Control-Allow-Origin"));
+
+        // 2. OPTIONS preflight for PATCH
+        using var patchPreflight = new HttpRequestMessage(HttpMethod.Options, $"/api/documents/{Guid.NewGuid()}/extraction");
+        patchPreflight.Headers.Add("Origin", allowedOrigin);
+        patchPreflight.Headers.Add("Access-Control-Request-Method", "PATCH");
+        patchPreflight.Headers.Add("Access-Control-Request-Headers", "content-type,x-demo-session-id");
+
+        var patchPreflightRes = await client.SendAsync(patchPreflight);
+        Assert.Equal(HttpStatusCode.NoContent, patchPreflightRes.StatusCode);
+        Assert.Contains(allowedOrigin, patchPreflightRes.Headers.GetValues("Access-Control-Allow-Origin"));
+
+        // 3. Error responses (404 NotFound) must still carry Access-Control-Allow-Origin so browsers don't mask them as "Failed to fetch"
+        using var missingDelete = new HttpRequestMessage(HttpMethod.Delete, $"/api/documents/{Guid.NewGuid()}");
+        missingDelete.Headers.Add("Origin", allowedOrigin);
+
+        var missingDeleteRes = await client.SendAsync(missingDelete);
+        Assert.Equal(HttpStatusCode.NotFound, missingDeleteRes.StatusCode);
+        Assert.True(missingDeleteRes.Headers.Contains("Access-Control-Allow-Origin"));
+    }
+
     private static async Task<DocumentDetailDto> WaitForTerminalStatusAsync(HttpClient client, Guid documentId)
     {
         var deadline = DateTime.UtcNow.AddSeconds(10);
