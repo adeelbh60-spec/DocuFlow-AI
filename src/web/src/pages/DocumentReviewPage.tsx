@@ -102,6 +102,9 @@ export function DocumentReviewPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const [activeTab, setActiveTab] = useState<'fields' | 'audit' | 'raw'>('fields')
   const [feedbackBanner, setFeedbackBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null)
+  const [pdfLoading, setPdfLoading] = useState(false)
+  const [pdfLoadError, setPdfLoadError] = useState<string | null>(null)
 
   const { data: doc, isLoading, isError, error } = useQuery({
     queryKey: ['document', id],
@@ -161,6 +164,55 @@ export function DocumentReviewPage() {
         })) ?? [],
     })
   }, [doc?.extraction, form])
+
+  useEffect(() => {
+    if (!doc || !doc.contentType.toLowerCase().includes('pdf')) {
+      setPdfBlobUrl(null)
+      setPdfLoadError(null)
+      return
+    }
+
+    let revoked = false
+    let createdUrl: string | null = null
+    const controller = new AbortController()
+    const targetUrl = api.getDocumentFileUrl(doc.id, false)
+
+    setPdfLoading(true)
+    setPdfLoadError(null)
+
+    fetch(targetUrl, { signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to load PDF preview (HTTP ${res.status})`)
+        }
+        const buffer = await res.arrayBuffer()
+        return new Blob([buffer], { type: 'application/pdf' })
+      })
+      .then((blob) => {
+        if (revoked) return
+        if (typeof URL.createObjectURL === 'function') {
+          createdUrl = URL.createObjectURL(blob)
+          setPdfBlobUrl(createdUrl)
+        } else {
+          setPdfBlobUrl(targetUrl)
+        }
+      })
+      .catch((err: unknown) => {
+        if (revoked || (err instanceof DOMException && err.name === 'AbortError')) return
+        setPdfLoadError((err as Error)?.message ?? 'Unable to load PDF preview.')
+      })
+      .finally(() => {
+        if (!revoked) setPdfLoading(false)
+      })
+
+    return () => {
+      revoked = true
+      controller.abort()
+      if (createdUrl && typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(createdUrl)
+      }
+    }
+  }, [doc?.id, doc?.contentType])
 
   const reviewMutation = useMutation({
     mutationFn: ({ values, approve }: { values: ReviewFormValues; approve: boolean }) => {
@@ -419,12 +471,31 @@ export function DocumentReviewPage() {
 
           <div className="flex-1 overflow-auto bg-slate-200/70 p-4 flex items-start justify-center">
             {isPdf ? (
-              <iframe
-                key={`${currentPage}-${zoom}`}
-                src={`${fileUrl}#page=${currentPage}&zoom=${zoom}`}
-                title={`Original PDF ${doc.originalFileName}`}
-                className="h-full w-full rounded-lg border border-slate-300 bg-white shadow-xs"
-              />
+              pdfLoading ? (
+                <div className="flex h-full w-full flex-col items-center justify-center rounded-lg border border-slate-300 bg-white text-xs text-slate-500">
+                  <Loader2 className="mb-2 h-5 w-5 animate-spin text-indigo-600" />
+                  Loading PDF preview...
+                </div>
+              ) : pdfLoadError ? (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white p-6 text-center">
+                  <p className="text-xs font-medium text-slate-700">{pdfLoadError}</p>
+                  <a
+                    href={fileUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md bg-indigo-600 px-3 text-xs font-medium text-white hover:bg-indigo-700"
+                  >
+                    Open PDF in New Tab
+                  </a>
+                </div>
+              ) : pdfBlobUrl ? (
+                <iframe
+                  key={`${pdfBlobUrl}-${currentPage}-${zoom}`}
+                  src={`${pdfBlobUrl}#page=${currentPage}&zoom=${zoom}`}
+                  title={`Original PDF ${doc.originalFileName}`}
+                  className="h-full w-full rounded-lg border border-slate-300 bg-white shadow-xs"
+                />
+              ) : null
             ) : (
               <div className="overflow-auto">
                 <img

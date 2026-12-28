@@ -115,11 +115,25 @@ var app = builder.Build();
 app.UseExceptionHandler();
 
 // Security headers
+var frameAncestors = allowedOrigins.Length > 0
+    ? $"'self' {string.Join(' ', allowedOrigins)}"
+    : "'self'";
+
 app.Use(async (context, next) =>
 {
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-    context.Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+
+    if (context.Request.Path.StartsWithSegments("/api/documents") &&
+        context.Request.Path.Value?.EndsWith("/file", StringComparison.OrdinalIgnoreCase) == true)
+    {
+        context.Response.Headers["Content-Security-Policy"] = $"frame-ancestors {frameAncestors}";
+    }
+    else
+    {
+        context.Response.Headers["X-Frame-Options"] = "SAMEORIGIN";
+    }
+
     await next();
 });
 
