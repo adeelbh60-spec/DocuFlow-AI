@@ -8,3 +8,7 @@ class ResizeObserverStub {
 }
 
 globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver
+
+// Stub URL.createObjectURL / revokeObjectURL for jsdom Blob instances in Vitest
+URL.createObjectURL = () => 'blob:http://localhost/mock-preview'
+URL.revokeObjectURL = () => {}

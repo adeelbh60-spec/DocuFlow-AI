@@ -222,4 +222,51 @@ describe('DocuFlow AI Frontend Components', () => {
       )
     })
   })
+
+  it('DocumentReviewPage renders image/png previews with definite block width sizing', async () => {
+    const pngDetail: DocumentDetailDto = {
+      id: '55555555-5555-5555-5555-555555555555',
+      originalFileName: 'receipt-scan.png',
+      contentType: 'image/png',
+      fileSizeBytes: 15200,
+      fileHashSha256: '1234567890abcdef1234567890abcdef',
+      pageCount: 1,
+      documentType: 'Invoice',
+      status: 'Completed',
+      isDuplicate: false,
+      duplicateOfDocumentId: null,
+      isDemoDocument: false,
+      isRecordedResult: false,
+      failureReason: null,
+      uploadedBy: 'session:test',
+      createdAt: '2026-03-15T10:00:00Z',
+      updatedAt: '2026-03-15T10:00:02Z',
+      processedAt: '2026-03-15T10:00:02Z',
+      processingAttempts: [],
+      auditHistory: [],
+      extraction: null,
+    }
+
+    vi.mocked(api.getDocument).mockResolvedValue(pngDetail)
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      arrayBuffer: async () => new Uint8Array([137, 80, 78, 71]).buffer,
+    } as Response)
+
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter initialEntries={['/documents/55555555-5555-5555-5555-555555555555']}>
+          <Routes>
+            <Route path="/documents/:id" element={<DocumentReviewPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    const img = await screen.findByAltText('receipt-scan.png')
+    expect(img).toBeInTheDocument()
+    expect(img).toHaveStyle({ width: '100%' })
+    fetchSpy.mockRestore()
+  })
 })

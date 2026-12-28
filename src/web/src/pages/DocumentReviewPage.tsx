@@ -491,7 +491,7 @@ export function DocumentReviewPage() {
             </Button>
           </div>
 
-          <div className="flex-1 overflow-auto bg-slate-200/70 p-4 flex items-start justify-center">
+          <div className="flex-1 overflow-auto bg-slate-200/70 p-4">
             {pdfLoading ? (
               <div className="flex h-full w-full flex-col items-center justify-center rounded-lg border border-slate-300 bg-white text-xs text-slate-500">
                 <Loader2 className="mb-2 h-5 w-5 animate-spin text-indigo-600" />
@@ -511,14 +511,12 @@ export function DocumentReviewPage() {
                 />
               ) : null
             ) : pdfBlobUrl ? (
-              <div className="overflow-auto">
-                <img
-                  src={pdfBlobUrl}
-                  alt={doc.originalFileName}
-                  style={{ width: `${zoom}%`, maxWidth: 'none' }}
-                  className="mx-auto rounded-lg border border-slate-300 bg-white shadow-sm"
-                />
-              </div>
+              <img
+                src={pdfBlobUrl}
+                alt={doc.originalFileName}
+                style={{ width: `${zoom}%`, maxWidth: 'none' }}
+                className="mx-auto block h-auto rounded-lg border border-slate-300 bg-white shadow-sm"
+              />
             ) : null}
           </div>
         </Card>

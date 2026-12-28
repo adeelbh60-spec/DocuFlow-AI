@@ -23,8 +23,13 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 
 WORKDIR /app
 
-# Create persistent uploads & benchmark directories owned by non-root app user
-RUN mkdir -p /app/uploads /app/benchmark && chown -R app:app /app
+# Install fontconfig + DejaVu fonts for SkiaSharp/PDFium Linux image & PDF rendering,
+# and create persistent uploads & benchmark directories owned by non-root app user
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libfontconfig1 fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /app/uploads /app/benchmark \
+    && chown -R app:app /app
 
 COPY --from=build /app/publish .
 COPY experiment/results/ /app/benchmark/
