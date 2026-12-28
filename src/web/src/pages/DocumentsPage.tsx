@@ -295,21 +295,20 @@ export function DocumentsPage() {
                             <Eye className="h-3.5 w-3.5" />
                             Review
                           </Button>
-                          {doc.validationOutcome && (
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              onClick={() =>
-                                void api.downloadAuthenticatedFile(
-                                  api.getExportUrl(doc.id, 'csv'),
-                                  `${doc.originalFileName.replace(/\.[^.]+$/, '')}-extraction.csv`,
-                                )
-                              }
-                              title="Export CSV"
-                            >
-                              <Download className="h-3.5 w-3.5" />
-                            </Button>
-                          )}
+                          <Button
+                            variant="outline"
+                            size="icon"
+                            onClick={() =>
+                              void api.downloadAuthenticatedFile(
+                                api.getDocumentFileUrl(doc.id, true),
+                                doc.originalFileName,
+                              ).catch((err: Error) => setActionError(err.message))
+                            }
+                            title="Download original document"
+                            aria-label={`Download ${doc.originalFileName}`}
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                          </Button>
                           {doc.status === 'Failed' && (
                             <Button
                               variant="outline"
