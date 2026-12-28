@@ -55,11 +55,12 @@ public sealed class ProcessDocumentUseCase(
             var extractionResultId = document.ExtractionResult?.Id ?? Guid.NewGuid();
             var domainInvoice = providerResult.ExtractedData.ToDomainInvoice(extractionResultId);
 
-            // Cross-document duplicate invoice number check
+            // Cross-document duplicate invoice number check scoped to uploader's session + demo samples
             var duplicateInvoiceDocId = await documentRepository.FindDuplicateInvoiceAsync(
                 domainInvoice.Supplier.Name,
                 domainInvoice.InvoiceNumber,
                 document.Id,
+                document.UploadedBy,
                 cancellationToken);
 
             var validationReport = InvoiceBusinessValidator.Validate(

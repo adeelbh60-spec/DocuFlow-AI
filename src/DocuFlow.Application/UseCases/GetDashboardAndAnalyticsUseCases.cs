@@ -1,4 +1,5 @@
 using DocuFlow.Application.Abstractions;
+using DocuFlow.Application.Common;
 using DocuFlow.Application.Configuration;
 using DocuFlow.Application.DTOs;
 using DocuFlow.Application.Mappings;
@@ -10,6 +11,7 @@ public sealed class GetDashboardSummaryUseCase(
     IExtractionRepository extractionRepository,
     IDocumentExtractionProvider extractionProvider,
     IDemoQuotaService demoQuotaService,
+    ICurrentUser currentUser,
     IOptions<DemoModeOptions> demoOptions,
     IOptions<DocumentProcessingOptions> processingOptions)
 {
@@ -25,18 +27,26 @@ public sealed class GetDashboardSummaryUseCase(
             MaxUploadSizeMb: (int)(processingOptions.Value.MaxUploadSizeBytes / (1024 * 1024)),
             MaxPdfPages: processingOptions.Value.MaxPdfPages);
 
-        return await extractionRepository.GetDashboardSummaryAsync(banner, cancellationToken);
+        return await extractionRepository.GetDashboardSummaryAsync(banner, currentUser.UserId, cancellationToken);
     }
 }
 
 public sealed class GetAnalyticsAndHistoryUseCase(
+    IDocumentRepository documentRepository,
     IExtractionRepository extractionRepository,
-    IBenchmarkReportReader benchmarkReportReader)
+    IBenchmarkReportReader benchmarkReportReader,
+    ICurrentUser currentUser)
 {
     public async Task<ExtractionResultDto> GetExtractionAsync(Guid documentId, CancellationToken cancellationToken = default)
     {
+        var document = await documentRepository.GetByIdAsync(documentId, includeDetails: false, cancellationToken);
+        if (document is null || !document.CanBeAccessedBy(currentUser.UserId))
+        {
+            throw new NotFoundException("Document", documentId);
+        }
+
         var result = await extractionRepository.GetByDocumentIdAsync(documentId, cancellationToken)
-            ?? throw new DocuFlow.Application.Common.NotFoundException("ExtractionResult", documentId);
+            ?? throw new NotFoundException("ExtractionResult", documentId);
         return DtoMapper.ToExtractionDto(result);
     }
 
@@ -47,12 +57,12 @@ public sealed class GetAnalyticsAndHistoryUseCase(
     {
         var safePage = Math.Max(1, page);
         var safePageSize = Math.Clamp(pageSize, 1, 100);
-        return extractionRepository.GetProcessingHistoryAsync(safePage, safePageSize, cancellationToken);
+        return extractionRepository.GetProcessingHistoryAsync(safePage, safePageSize, currentUser.UserId, cancellationToken);
     }
 
     public async Task<AiAnalyticsDto> GetAnalyticsAsync(CancellationToken cancellationToken = default)
     {
         var benchmark = await benchmarkReportReader.ReadLatestBenchmarkAsync(cancellationToken);
-        return await extractionRepository.GetAiAnalyticsAsync(benchmark, cancellationToken);
+        return await extractionRepository.GetAiAnalyticsAsync(benchmark, currentUser.UserId, cancellationToken);
     }
 }

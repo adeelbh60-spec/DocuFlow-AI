@@ -73,8 +73,8 @@ public sealed class UploadDocumentUseCase(
         // Compute SHA-256 hash
         var sha256Hex = Convert.ToHexStringLower(SHA256.HashData(fileBytes));
 
-        // Detect duplicate upload by content hash
-        var existingByHash = await documentRepository.FindFirstByHashAsync(sha256Hex, null, cancellationToken);
+        // Detect duplicate upload by content hash within viewer's own session + demo documents
+        var existingByHash = await documentRepository.FindFirstByHashAsync(sha256Hex, null, currentUser.UserId, cancellationToken);
 
         // Generate safe server-side filename
         var documentId = Guid.NewGuid();

@@ -20,6 +20,7 @@ public interface ICurrentUser
 public interface IDocumentStorage
 {
     Task<string> SaveAsync(string safeFileName, Stream content, CancellationToken cancellationToken = default);
+    Task SaveAtPathAsync(string storagePath, Stream content, CancellationToken cancellationToken = default);
     Task<Stream> OpenReadAsync(string storagePath, CancellationToken cancellationToken = default);
     Task<bool> ExistsAsync(string storagePath, CancellationToken cancellationToken = default);
     Task DeleteAsync(string storagePath, CancellationToken cancellationToken = default);
@@ -99,9 +100,9 @@ public interface IDocumentRepository
 {
     Task AddAsync(Document document, CancellationToken cancellationToken = default);
     Task<Document?> GetByIdAsync(Guid id, bool includeDetails = true, CancellationToken cancellationToken = default);
-    Task<Document?> FindFirstByHashAsync(string sha256Hash, Guid? excludeDocumentId = null, CancellationToken cancellationToken = default);
-    Task<Guid?> FindDuplicateInvoiceAsync(string? supplierName, string? invoiceNumber, Guid excludeDocumentId, CancellationToken cancellationToken = default);
-    Task<PagedResultDto<DocumentListItemDto>> GetPagedAsync(DocumentQueryRequest query, CancellationToken cancellationToken = default);
+    Task<Document?> FindFirstByHashAsync(string sha256Hash, Guid? excludeDocumentId = null, string? viewerUserId = null, CancellationToken cancellationToken = default);
+    Task<Guid?> FindDuplicateInvoiceAsync(string? supplierName, string? invoiceNumber, Guid excludeDocumentId, string? viewerUserId = null, CancellationToken cancellationToken = default);
+    Task<PagedResultDto<DocumentListItemDto>> GetPagedAsync(DocumentQueryRequest query, string viewerUserId, CancellationToken cancellationToken = default);
     Task UpdateAsync(Document document, CancellationToken cancellationToken = default);
     Task DeleteAsync(Document document, CancellationToken cancellationToken = default);
     Task AddAuditEntryAsync(AuditEntry auditEntry, CancellationToken cancellationToken = default);
@@ -114,9 +115,9 @@ public interface IExtractionRepository
     Task<ExtractionResult?> GetByDocumentIdAsync(Guid documentId, CancellationToken cancellationToken = default);
     Task SaveExtractionResultAsync(ExtractionResult result, CancellationToken cancellationToken = default);
     Task AddProcessingAttemptAsync(ProcessingAttempt attempt, CancellationToken cancellationToken = default);
-    Task<PagedResultDto<ProcessingAttemptDto>> GetProcessingHistoryAsync(int page, int pageSize, CancellationToken cancellationToken = default);
-    Task<DashboardSummaryDto> GetDashboardSummaryAsync(SystemStatusBannerDto systemStatus, CancellationToken cancellationToken = default);
-    Task<AiAnalyticsDto> GetAiAnalyticsAsync(BenchmarkSummaryDto? benchmarkReport, CancellationToken cancellationToken = default);
+    Task<PagedResultDto<ProcessingAttemptDto>> GetProcessingHistoryAsync(int page, int pageSize, string viewerUserId, CancellationToken cancellationToken = default);
+    Task<DashboardSummaryDto> GetDashboardSummaryAsync(SystemStatusBannerDto systemStatus, string viewerUserId, CancellationToken cancellationToken = default);
+    Task<AiAnalyticsDto> GetAiAnalyticsAsync(BenchmarkSummaryDto? benchmarkReport, string viewerUserId, CancellationToken cancellationToken = default);
 }
 
 public interface IBenchmarkReportReader

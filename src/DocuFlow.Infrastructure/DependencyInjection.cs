@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.Configure<DemoModeOptions>(configuration.GetSection(DemoModeOptions.SectionName));
         services.Configure<BackgroundWorkerOptions>(configuration.GetSection(BackgroundWorkerOptions.SectionName));
         services.Configure<GroqOptions>(configuration.GetSection(GroqOptions.SectionName));
+        services.Configure<SupabaseStorageOptions>(configuration.GetSection(SupabaseStorageOptions.SectionName));
 
         var dbProvider = configuration["Database:Provider"] ?? "PostgreSQL";
         if (customDbConfigurator is not null)
@@ -48,7 +49,22 @@ public static class DependencyInjection
 
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IDemoQuotaService, DemoQuotaService>();
-        services.AddSingleton<IDocumentStorage, LocalDocumentStorage>();
+
+        var supabaseSection = configuration.GetSection(SupabaseStorageOptions.SectionName).Get<SupabaseStorageOptions>();
+        if (supabaseSection?.IsConfigured == true)
+        {
+            services.AddHttpClient<IDocumentStorage, SupabaseDocumentStorage>((sp, client) =>
+            {
+                var opts = sp.GetRequiredService<IOptions<SupabaseStorageOptions>>().Value;
+                var baseUrl = opts.Url!.TrimEnd('/') + "/";
+                client.BaseAddress = new Uri(baseUrl);
+                client.Timeout = TimeSpan.FromSeconds(60);
+            });
+        }
+        else
+        {
+            services.AddSingleton<IDocumentStorage, LocalDocumentStorage>();
+        }
         services.AddSingleton<IDocumentContentExtractor, DocumentContentExtractor>();
         services.AddSingleton<IBenchmarkReportReader, FileBenchmarkReportReader>();
         services.AddSingleton<RecordedDemoExtractionProvider>();

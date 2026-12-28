@@ -48,6 +48,7 @@ public sealed class DemoDatabaseSeeder(
 
         if (await dbContext.Documents.AnyAsync(cancellationToken))
         {
+            await EnsureExistingDemoFilesPresentAsync(cancellationToken);
             return;
         }
 
@@ -355,6 +356,80 @@ public sealed class DemoDatabaseSeeder(
 
         dbContext.Documents.Add(document);
         await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Re-materializes synthetic demo PDFs/PNGs if ephemeral container storage was wiped after scale-to-zero,
+    /// and prunes orphaned temporary visitor records whose ephemeral files no longer exist.
+    /// </summary>
+    private async Task EnsureExistingDemoFilesPresentAsync(CancellationToken cancellationToken)
+    {
+        var allDocs = await dbContext.Documents.ToListAsync(cancellationToken);
+        var orphanedVisitorDocs = new List<Document>();
+
+        foreach (var doc in allDocs)
+        {
+            if (await storage.ExistsAsync(doc.StoragePath, cancellationToken))
+            {
+                continue;
+            }
+
+            if (!doc.IsDemoDocument)
+            {
+                orphanedVisitorDocs.Add(doc);
+                continue;
+            }
+
+            byte[]? regenerated = doc.OriginalFileName switch
+            {
+                "demo-northwind-cloud-inv-2026-104.pdf" => BuildSyntheticInvoicePdf(
+                    "INVOICE #INV-2026-104",
+                    "Northwind Cloud Infrastructure Inc.",
+                    "400 Pine Street, Suite 900, Seattle, WA 98101 | Tax ID: US-91-8841205",
+                    "Bill To: Acme Logistics GmbH, Friedrichstrasse 118, 10117 Berlin (VAT: DE298410552)",
+                    "Invoice Date: 2026-03-01   |   Due Date: 2026-03-31   |   Terms: Net 30   |   Currency: USD",
+                    [
+                        ("1. Managed Kubernetes Cluster - Production Tier", "1", "$1,600.00", "$1,600.00"),
+                        ("2. PostgreSQL High-Availability Storage (2 TB)", "2", "$425.00", "$850.00")
+                    ],
+                    "Subtotal: $2,450.00   |   Tax (10%): $245.00   |   Grand Total: $2,695.00"),
+                "demo-alpine-discrepancy-inv-8891.pdf" => BuildSyntheticInvoicePdf(
+                    "INVOICE #ALP-8891",
+                    "Alpine Precision Tooling AG",
+                    "Bahnhofstrasse 42, 8001 Zurich, Switzerland | VAT: CHE-114.892.301",
+                    "Bill To: Vanguard Manufacturing Ltd., 14 Industrial Park Rd, Birmingham, UK",
+                    "Invoice Date: 2026-03-12   |   Due Date: 2026-03-05   |   Currency: EUR",
+                    [
+                        ("1. CNC Carbide End Mill Set (12mm)", "6", "EUR 300.00", "EUR 1,800.00")
+                    ],
+                    "Subtotal: EUR 1,800.00   |   VAT (8%): EUR 144.00   |   Stated Total: EUR 2,150.00 (Discrepancy!)"),
+                "demo-lumina-design-inv-3019.png" => BuildSyntheticInvoicePng(
+                    "LUMINA DESIGN STUDIO",
+                    "INVOICE: LUM-2026-3019",
+                    "Date: 2026-03-18  |  Due: 2026-04-17  |  Currency: GBP",
+                    "Client: Horizon FinTech PLC, 22 Bishopsgate, London",
+                    "1x SaaS Design System & Component Audit ........ GBP 3,200.00",
+                    "1x Accessibility WCAG 2.2 Verification ......... GBP   800.00",
+                    "Subtotal: GBP 4,000.00  |  VAT (20%): GBP 800.00  |  Total: GBP 4,800.00"),
+                _ => null
+            };
+
+            if (regenerated is not null)
+            {
+                await using var ms = new MemoryStream(regenerated, writable: false);
+                await storage.SaveAtPathAsync(doc.StoragePath, ms, cancellationToken);
+                logger.LogInformation("Restored missing demo file '{FileName}' at '{StoragePath}'.", doc.OriginalFileName, doc.StoragePath);
+            }
+        }
+
+        if (orphanedVisitorDocs.Count > 0)
+        {
+            dbContext.Documents.RemoveRange(orphanedVisitorDocs);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            logger.LogInformation(
+                "Pruned {Count} temporary visitor document record(s) whose ephemeral files were cleared on container restart.",
+                orphanedVisitorDocs.Count);
+        }
     }
 
     public static byte[] BuildSyntheticInvoicePdf(

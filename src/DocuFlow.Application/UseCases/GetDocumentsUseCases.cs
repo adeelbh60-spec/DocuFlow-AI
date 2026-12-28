@@ -8,12 +8,16 @@ namespace DocuFlow.Application.UseCases;
 
 public sealed class GetDocumentUseCase(
     IDocumentRepository documentRepository,
-    IDocumentStorage documentStorage)
+    IDocumentStorage documentStorage,
+    ICurrentUser currentUser)
 {
     public async Task<DocumentDetailDto> ExecuteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var document = await documentRepository.GetByIdAsync(id, includeDetails: true, cancellationToken)
-            ?? throw new NotFoundException("Document", id);
+        var document = await documentRepository.GetByIdAsync(id, includeDetails: true, cancellationToken);
+        if (document is null || !document.CanBeAccessedBy(currentUser.UserId))
+        {
+            throw new NotFoundException("Document", id);
+        }
 
         return DtoMapper.ToDetailDto(document);
     }
@@ -22,8 +26,11 @@ public sealed class GetDocumentUseCase(
         Guid id,
         CancellationToken cancellationToken = default)
     {
-        var document = await documentRepository.GetByIdAsync(id, includeDetails: false, cancellationToken)
-            ?? throw new NotFoundException("Document", id);
+        var document = await documentRepository.GetByIdAsync(id, includeDetails: false, cancellationToken);
+        if (document is null || !document.CanBeAccessedBy(currentUser.UserId))
+        {
+            throw new NotFoundException("Document", id);
+        }
 
         if (!await documentStorage.ExistsAsync(document.StoragePath, cancellationToken))
         {
@@ -37,7 +44,8 @@ public sealed class GetDocumentUseCase(
 
 public sealed class GetDocumentsUseCase(
     IDocumentRepository documentRepository,
-    IValidator<DocumentQueryRequest> validator)
+    IValidator<DocumentQueryRequest> validator,
+    ICurrentUser currentUser)
 {
     public async Task<PagedResultDto<DocumentListItemDto>> ExecuteAsync(
         DocumentQueryRequest request,
@@ -51,6 +59,6 @@ public sealed class GetDocumentsUseCase(
                 validation.ToDictionary());
         }
 
-        return await documentRepository.GetPagedAsync(request, cancellationToken);
+        return await documentRepository.GetPagedAsync(request, currentUser.UserId, cancellationToken);
     }
 }

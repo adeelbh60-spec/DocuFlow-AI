@@ -29,8 +29,13 @@ public sealed class LocalDocumentStorage : IDocumentStorage
 
         var dateFolder = DateTime.UtcNow.ToString("yyyyMM");
         var relativeKey = Path.Combine(dateFolder, cleanName).Replace('\\', '/');
-        var fullPath = ResolveSafePath(relativeKey);
+        await SaveAtPathAsync(relativeKey, content, cancellationToken);
+        return relativeKey;
+    }
 
+    public async Task SaveAtPathAsync(string storagePath, Stream content, CancellationToken cancellationToken = default)
+    {
+        var fullPath = ResolveSafePath(storagePath);
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
 
         await using var fileStream = new FileStream(
@@ -42,7 +47,6 @@ public sealed class LocalDocumentStorage : IDocumentStorage
             useAsync: true);
 
         await content.CopyToAsync(fileStream, cancellationToken);
-        return relativeKey;
     }
 
     public Task<Stream> OpenReadAsync(string storagePath, CancellationToken cancellationToken = default)

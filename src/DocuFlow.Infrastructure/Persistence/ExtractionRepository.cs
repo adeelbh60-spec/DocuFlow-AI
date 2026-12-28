@@ -68,10 +68,12 @@ public sealed class ExtractionRepository(DocuFlowDbContext dbContext) : IExtract
     public async Task<PagedResultDto<ProcessingAttemptDto>> GetProcessingHistoryAsync(
         int page,
         int pageSize,
+        string viewerUserId,
         CancellationToken cancellationToken = default)
     {
         var query = from attempt in dbContext.ProcessingAttempts.AsNoTracking()
                     join doc in dbContext.Documents.AsNoTracking() on attempt.DocumentId equals doc.Id
+                    where doc.IsDemoDocument || doc.UploadedBy == viewerUserId
                     orderby attempt.StartedAt descending
                     select new ProcessingAttemptDto(
                         attempt.Id,
@@ -103,10 +105,14 @@ public sealed class ExtractionRepository(DocuFlowDbContext dbContext) : IExtract
 
     public async Task<DashboardSummaryDto> GetDashboardSummaryAsync(
         SystemStatusBannerDto systemStatus,
+        string viewerUserId,
         CancellationToken cancellationToken = default)
     {
-        var docs = await dbContext.Documents
+        var visibleDocsQuery = dbContext.Documents
             .AsNoTracking()
+            .Where(d => d.IsDemoDocument || d.UploadedBy == viewerUserId);
+
+        var docs = await visibleDocsQuery
             .Select(d => new
             {
                 d.Status,
@@ -116,10 +122,11 @@ public sealed class ExtractionRepository(DocuFlowDbContext dbContext) : IExtract
             })
             .ToListAsync(cancellationToken);
 
-        var extractionStats = await dbContext.ExtractionResults
-            .AsNoTracking()
-            .Select(er => new { er.ProcessingDurationMs, Tokens = er.TotalTokens ?? 0 })
-            .ToListAsync(cancellationToken);
+        var extractionStats = await (
+            from er in dbContext.ExtractionResults.AsNoTracking()
+            join d in visibleDocsQuery on er.DocumentId equals d.Id
+            select new { er.ProcessingDurationMs, Tokens = er.TotalTokens ?? 0 }
+        ).ToListAsync(cancellationToken);
 
         int totalDocs = docs.Count;
         int completed = docs.Count(d => d.Status is DocumentStatus.Completed or DocumentStatus.Approved);
@@ -150,8 +157,7 @@ public sealed class ExtractionRepository(DocuFlowDbContext dbContext) : IExtract
                 Failed: dayDocs.Count(d => d.Status == DocumentStatus.Failed)));
         }
 
-        var recentDocs = await dbContext.Documents
-            .AsNoTracking()
+        var recentDocs = await visibleDocsQuery
             .Include(d => d.ExtractionResult!)
                 .ThenInclude(er => er.Invoice)
             .Include(d => d.ExtractionResult!)
@@ -199,20 +205,33 @@ public sealed class ExtractionRepository(DocuFlowDbContext dbContext) : IExtract
 
     public async Task<AiAnalyticsDto> GetAiAnalyticsAsync(
         BenchmarkSummaryDto? benchmarkReport,
+        string viewerUserId,
         CancellationToken cancellationToken = default)
     {
+        var visibleDocIds = dbContext.Documents
+            .AsNoTracking()
+            .Where(d => d.IsDemoDocument || d.UploadedBy == viewerUserId)
+            .Select(d => d.Id);
+
         var attempts = await dbContext.ProcessingAttempts
             .AsNoTracking()
+            .Where(a => visibleDocIds.Contains(a.DocumentId))
             .ToListAsync(cancellationToken);
+
+        var visibleExtractionIds = dbContext.ExtractionResults
+            .AsNoTracking()
+            .Where(er => visibleDocIds.Contains(er.DocumentId))
+            .Select(er => er.Id);
 
         var extractions = await dbContext.ExtractionResults
             .AsNoTracking()
+            .Where(er => visibleDocIds.Contains(er.DocumentId))
             .Select(er => er.ValidationOutcome)
             .ToListAsync(cancellationToken);
 
         var rawFindings = await dbContext.ValidationFindings
             .AsNoTracking()
-            .Where(f => f.Severity != ValidationSeverity.Info)
+            .Where(f => visibleExtractionIds.Contains(f.ExtractionResultId) && f.Severity != ValidationSeverity.Info)
             .GroupBy(f => new { f.RuleCode, f.Severity })
             .Select(g => new
             {

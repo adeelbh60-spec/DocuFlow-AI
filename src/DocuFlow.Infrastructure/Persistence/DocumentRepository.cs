@@ -33,9 +33,18 @@ public sealed class DocumentRepository(DocuFlowDbContext dbContext) : IDocumentR
             .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
     }
 
-    public Task<Document?> FindFirstByHashAsync(string sha256Hash, Guid? excludeDocumentId = null, CancellationToken cancellationToken = default)
+    public Task<Document?> FindFirstByHashAsync(
+        string sha256Hash,
+        Guid? excludeDocumentId = null,
+        string? viewerUserId = null,
+        CancellationToken cancellationToken = default)
     {
         var query = dbContext.Documents.AsNoTracking().Where(d => d.FileHashSha256 == sha256Hash);
+        if (!string.IsNullOrWhiteSpace(viewerUserId))
+        {
+            query = query.Where(d => d.IsDemoDocument || d.UploadedBy == viewerUserId);
+        }
+
         if (excludeDocumentId.HasValue)
         {
             query = query.Where(d => d.Id != excludeDocumentId.Value);
@@ -48,6 +57,7 @@ public sealed class DocumentRepository(DocuFlowDbContext dbContext) : IDocumentR
         string? supplierName,
         string? invoiceNumber,
         Guid excludeDocumentId,
+        string? viewerUserId = null,
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(supplierName) || string.IsNullOrWhiteSpace(invoiceNumber))
@@ -58,25 +68,28 @@ public sealed class DocumentRepository(DocuFlowDbContext dbContext) : IDocumentR
         var normalizedSupplier = supplierName.Trim().ToLowerInvariant();
         var normalizedNumber = invoiceNumber.Trim().ToLowerInvariant();
 
-        var match = await dbContext.ExtractionResults
-            .AsNoTracking()
-            .Where(er => er.DocumentId != excludeDocumentId && er.Invoice != null)
-            .Where(er => er.Invoice!.InvoiceNumber != null && er.Invoice.Supplier.Name != null)
-            .Where(er =>
-                er.Invoice!.InvoiceNumber!.ToLower() == normalizedNumber &&
-                er.Invoice.Supplier.Name!.ToLower() == normalizedSupplier)
-            .Select(er => (Guid?)er.DocumentId)
-            .FirstOrDefaultAsync(cancellationToken);
+        var query = from er in dbContext.ExtractionResults.AsNoTracking()
+                    join doc in dbContext.Documents.AsNoTracking() on er.DocumentId equals doc.Id
+                    where er.DocumentId != excludeDocumentId
+                          && (string.IsNullOrEmpty(viewerUserId) || doc.IsDemoDocument || doc.UploadedBy == viewerUserId)
+                          && er.Invoice != null
+                          && er.Invoice.InvoiceNumber != null
+                          && er.Invoice.Supplier.Name != null
+                          && er.Invoice.InvoiceNumber.ToLower() == normalizedNumber
+                          && er.Invoice.Supplier.Name.ToLower() == normalizedSupplier
+                    select (Guid?)er.DocumentId;
 
-        return match;
+        return await query.FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task<PagedResultDto<DocumentListItemDto>> GetPagedAsync(
         DocumentQueryRequest request,
+        string viewerUserId,
         CancellationToken cancellationToken = default)
     {
         var query = dbContext.Documents
             .AsNoTracking()
+            .Where(d => d.IsDemoDocument || d.UploadedBy == viewerUserId)
             .Include(d => d.ExtractionResult!)
                 .ThenInclude(er => er.Invoice)
             .Include(d => d.ExtractionResult!)

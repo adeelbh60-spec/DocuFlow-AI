@@ -315,6 +315,58 @@ public class ApiIntegrationTests(DocuFlowApiFactory factory) : IClassFixture<Doc
         Assert.Equal(HttpStatusCode.UnsupportedMediaType, res.StatusCode);
     }
 
+    [Fact]
+    public async Task ConcurrentAnonymousSessions_IsolateUploadedDocumentsAndFiles()
+    {
+        factory.FakeProvider.ShouldFailNext = false;
+
+        var clientAlpha = factory.CreateClient();
+        clientAlpha.DefaultRequestHeaders.Add("X-Demo-Session-Id", "session-alpha-111111111111");
+
+        var clientBravo = factory.CreateClient();
+        clientBravo.DefaultRequestHeaders.Add("X-Demo-Session-Id", "session-bravo-222222222222");
+
+        var pdfBytes = DemoDatabaseSeeder.BuildSyntheticInvoicePdf(
+            "INVOICE #ALPHA-PRIVATE-01",
+            "Alpha Private Vendor",
+            "Austin, TX",
+            "Bill To: Alpha Client",
+            "Invoice Date: 2026-03-15 | Currency: USD",
+            [("Confidential Service", "1", "$500.00", "$500.00")],
+            "Subtotal: $500.00 | Tax: $0.00 | Grand Total: $500.00");
+
+        using var form = new MultipartFormDataContent();
+        var fileContent = new ByteArrayContent(pdfBytes);
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+        form.Add(fileContent, "file", "alpha-confidential.pdf");
+
+        var uploadRes = await clientAlpha.PostAsync("/api/documents", form);
+        Assert.Equal(HttpStatusCode.Created, uploadRes.StatusCode);
+        var uploaded = await uploadRes.Content.ReadFromJsonAsync<UploadDocumentResponseDto>();
+        Assert.NotNull(uploaded);
+
+        await WaitForTerminalStatusAsync(clientAlpha, uploaded!.Id);
+
+        // Alpha can stream its own file and see it in its list
+        var alphaFileRes = await clientAlpha.GetAsync($"/api/documents/{uploaded.Id}/file");
+        Assert.Equal(HttpStatusCode.OK, alphaFileRes.StatusCode);
+
+        var alphaList = await clientAlpha.GetFromJsonAsync<PagedResultDto<DocumentListItemDto>>("/api/documents");
+        Assert.Contains(alphaList!.Items, d => d.Id == uploaded.Id);
+
+        // Concurrent visitor Bravo sees the 3 shared demo samples, NOT Alpha's upload
+        var bravoList = await clientBravo.GetFromJsonAsync<PagedResultDto<DocumentListItemDto>>("/api/documents");
+        Assert.NotNull(bravoList);
+        Assert.True(bravoList!.TotalCount >= 3);
+        Assert.DoesNotContain(bravoList.Items, d => d.Id == uploaded.Id);
+
+        // Bravo gets 404 NotFound when attempting direct IDOR access to Alpha's metadata, PDF file, export, or delete
+        Assert.Equal(HttpStatusCode.NotFound, (await clientBravo.GetAsync($"/api/documents/{uploaded.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await clientBravo.GetAsync($"/api/documents/{uploaded.Id}/file")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await clientBravo.GetAsync($"/api/documents/{uploaded.Id}/export?format=csv")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await clientBravo.DeleteAsync($"/api/documents/{uploaded.Id}")).StatusCode);
+    }
+
     private static async Task<DocumentDetailDto> WaitForTerminalStatusAsync(HttpClient client, Guid documentId)
     {
         var deadline = DateTime.UtcNow.AddSeconds(10);

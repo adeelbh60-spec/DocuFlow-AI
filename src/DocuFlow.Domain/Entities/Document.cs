@@ -30,6 +30,9 @@ public class Document
     public List<ProcessingAttempt> ProcessingAttempts { get; set; } = [];
     public List<AuditEntry> AuditEntries { get; set; } = [];
 
+    public bool CanBeAccessedBy(string userId) =>
+        IsDemoDocument || string.Equals(UploadedBy, userId, StringComparison.Ordinal);
+
     public void MarkQueued(DateTimeOffset now)
     {
         Status = DocumentStatus.Queued;

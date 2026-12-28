@@ -15,13 +15,17 @@ namespace DocuFlow.Application.UseCases;
 public sealed class DeleteDocumentUseCase(
     IDocumentRepository documentRepository,
     IDocumentStorage documentStorage,
+    ICurrentUser currentUser,
     IOptions<DemoModeOptions> demoOptions,
     ILogger<DeleteDocumentUseCase> logger)
 {
     public async Task ExecuteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var document = await documentRepository.GetByIdAsync(id, includeDetails: false, cancellationToken)
-            ?? throw new NotFoundException("Document", id);
+        var document = await documentRepository.GetByIdAsync(id, includeDetails: false, cancellationToken);
+        if (document is null || !document.CanBeAccessedBy(currentUser.UserId))
+        {
+            throw new NotFoundException("Document", id);
+        }
 
         if (document.IsDemoDocument
             && demoOptions.Value.Enabled
@@ -61,8 +65,11 @@ public sealed class ExportExtractionUseCase(
             throw new ValidationAppException("Export format must be either 'json' or 'csv'.");
         }
 
-        var document = await documentRepository.GetByIdAsync(documentId, includeDetails: false, cancellationToken)
-            ?? throw new NotFoundException("Document", documentId);
+        var document = await documentRepository.GetByIdAsync(documentId, includeDetails: false, cancellationToken);
+        if (document is null || !document.CanBeAccessedBy(currentUser.UserId))
+        {
+            throw new NotFoundException("Document", documentId);
+        }
 
         var extraction = await extractionRepository.GetByDocumentIdAsync(documentId, cancellationToken)
             ?? throw new ConflictAppException("Document has no completed extraction result to export.");

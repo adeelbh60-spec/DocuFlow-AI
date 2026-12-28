@@ -25,8 +25,11 @@ public sealed class RetryExtractionUseCase(
 {
     public async Task<DocumentDetailDto> ExecuteAsync(Guid documentId, CancellationToken cancellationToken = default)
     {
-        var document = await documentRepository.GetByIdAsync(documentId, includeDetails: true, cancellationToken)
-            ?? throw new NotFoundException("Document", documentId);
+        var document = await documentRepository.GetByIdAsync(documentId, includeDetails: true, cancellationToken);
+        if (document is null || !document.CanBeAccessedBy(currentUser.UserId))
+        {
+            throw new NotFoundException("Document", documentId);
+        }
 
         if (document.Status is DocumentStatus.Processing or DocumentStatus.Queued)
         {
@@ -75,8 +78,11 @@ public sealed class ReviewExtractionUseCase(
             throw new ValidationAppException("Invalid review submission.", validation.ToDictionary());
         }
 
-        var document = await documentRepository.GetByIdAsync(documentId, includeDetails: true, cancellationToken)
-            ?? throw new NotFoundException("Document", documentId);
+        var document = await documentRepository.GetByIdAsync(documentId, includeDetails: true, cancellationToken);
+        if (document is null || !document.CanBeAccessedBy(currentUser.UserId))
+        {
+            throw new NotFoundException("Document", documentId);
+        }
 
         var extraction = await extractionRepository.GetByDocumentIdAsync(documentId, cancellationToken)
             ?? throw new NotFoundException("ExtractionResult", documentId);
@@ -232,6 +238,7 @@ public sealed class ReviewExtractionUseCase(
             invoice.Supplier.Name,
             invoice.InvoiceNumber,
             document.Id,
+            currentUser.UserId,
             cancellationToken);
 
         var validationReport = InvoiceBusinessValidator.Validate(
