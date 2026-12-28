@@ -11,6 +11,8 @@ import type { DocumentDetailDto, DocumentListItemDto, PagedResultDto } from '../
 
 vi.mock('../lib/api', () => ({
   api: {
+    getSessionHeaders: vi.fn(() => ({ 'X-Demo-Session-Id': 'test-session-1234567890' })),
+    downloadAuthenticatedFile: vi.fn(),
     getDocuments: vi.fn(),
     getDocument: vi.fn(),
     getDocumentFileUrl: vi.fn((id: string) => `/api/documents/${id}/file`),

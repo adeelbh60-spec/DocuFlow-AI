@@ -296,13 +296,19 @@ export function DocumentsPage() {
                             Review
                           </Button>
                           {doc.validationOutcome && (
-                            <a
-                              href={api.getExportUrl(doc.id, 'csv')}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              onClick={() =>
+                                void api.downloadAuthenticatedFile(
+                                  api.getExportUrl(doc.id, 'csv'),
+                                  `${doc.originalFileName.replace(/\.[^.]+$/, '')}-extraction.csv`,
+                                )
+                              }
                               title="Export CSV"
                             >
                               <Download className="h-3.5 w-3.5" />
-                            </a>
+                            </Button>
                           )}
                           {doc.status === 'Failed' && (
                             <Button

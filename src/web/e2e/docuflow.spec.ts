@@ -15,8 +15,8 @@ test.describe('DocuFlow AI End-to-End SaaS Workflows', () => {
     await page.getByRole('button', { name: /Review/i }).first().click()
     await expect(page.getByText(/Extracted Invoice Fields/i)).toBeVisible()
     await expect(page.getByLabel('Invoice Number')).toBeVisible()
-    await expect(page.getByRole('link', { name: /Export JSON/i })).toBeVisible()
-    await expect(page.getByRole('link', { name: /Export CSV/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Export JSON/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Export CSV/i })).toBeVisible()
   })
 
   test('navigates to AI Analytics and displays measured ground-truth benchmark results', async ({ page }) => {
