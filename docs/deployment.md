@@ -48,7 +48,7 @@ Before deploying externally, note the verified free-tier allowances and hard cap
 | **Groq Free API** | Multimodal LLM (`qwen/qwen3.8-27b`) | Free developer rate-limited tier (`1,000` OTPM on `on_demand`) | `max_completion_tokens: 800`, `DailyLiveInferenceQuota: 25`, automatic fallback to `RecordedDemoExtractionProvider` |
 | **Cloudflare Pages** | React SPA Hosting | Unlimited static requests & bandwidth; 500 builds/month; 25 MiB max file | Pure static Vite bundle (`src/web/dist`), zero paid Pages Functions required |
 | **Azure Container Apps** | ASP.NET Core API + Worker | 180,000 vCPU-sec/mo, 360,000 GiB-sec/mo, 2M HTTP requests/mo | Bicep sets `minReplicas: 0` (scale-to-zero), `maxReplicas: 1` (hard ceiling), `0.5 vCPU / 1.0 GiB`, Log Analytics capped at `0.15 GB/day` |
-| **Supabase Free** | Managed PostgreSQL (+ optional 1 GB Storage) | 500 MB PostgreSQL database, 1 GB object storage, 5 GB egress | Automatic 24h demo upload cleanup (`TempDocumentRetentionHours: 24`) keeps DB & storage well below limits |
+| **Supabase Free** | Managed PostgreSQL | 500 MB PostgreSQL database, 5 GB egress | Automatic 24h demo upload cleanup (`TempDocumentRetentionHours: 24`) keeps DB well below limits; external cloud object storage is intentionally omitted for the public no-login demo |
 
 ---
 
@@ -57,7 +57,7 @@ Before deploying externally, note the verified free-tier allowances and hard cap
 Follow these step-by-step guides in order when you are ready to publish your cloud portfolio deployment:
 
 1. [PostgreSQL Configuration using Supabase](./deployment/03-supabase-postgresql.md)
-2. [Object Storage Configuration](./deployment/04-object-storage.md)
+2. [Document File Storage (Local / Ephemeral)](./deployment/04-object-storage.md)
 3. [Environment Variables and Secrets Reference](./deployment/05-environment-variables-and-secrets.md)
 4. [Production Database Migrations](./deployment/07-production-database-migrations.md)
 5. [Backend Deployment to Azure Container Apps](./deployment/02-azure-container-apps-backend.md)

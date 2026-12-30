@@ -21,6 +21,8 @@ Businesses receive invoices, receipts, and purchase orders in diverse digital PD
 
 ## System Architecture
 
+![DocuFlow AI System Architecture](./docs/architecture-diagram.png)
+
 ```mermaid
 flowchart LR
     UI["React 19 + Tailwind + shadcn/ui SPA"] -->|"REST / Multipart"| API["ASP.NET Core 10 API"]
@@ -132,7 +134,7 @@ python3 experiment/evaluate.py --skip-live
   - [01 — Cloudflare Pages Frontend Deployment](./docs/deployment/01-cloudflare-pages-frontend.md)
   - [02 — Azure Container Apps Backend Deployment](./docs/deployment/02-azure-container-apps-backend.md)
   - [03 — Supabase PostgreSQL Configuration](./docs/deployment/03-supabase-postgresql.md)
-  - [04 — Object Storage Configuration](./docs/deployment/04-object-storage.md)
+  - [04 — Document File Storage (Local / Ephemeral)](./docs/deployment/04-object-storage.md)
   - [05 — Environment Variables & Secrets](./docs/deployment/05-environment-variables-and-secrets.md)
   - [06 — Domain & DNS Configuration](./docs/deployment/06-domain-and-dns.md)
   - [07 — Production Database Migrations](./docs/deployment/07-production-database-migrations.md)

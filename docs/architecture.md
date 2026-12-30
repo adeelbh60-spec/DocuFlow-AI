@@ -2,6 +2,8 @@
 
 ## 1. High-Level Architecture
 
+![DocuFlow AI System Architecture](./architecture-diagram.png)
+
 DocuFlow AI is designed as a **Modular Monolith following Clean Architecture** principles. It separates core financial document domain rules from persistence, file storage, and multimodal LLM provider implementations while avoiding premature microservice operational overhead.
 
 ```mermaid
